@@ -1,0 +1,66 @@
+db:
+  uri: "mongodb://root:example@localhost:27017/"
+  database: "parser_db"
+  pages_collection: "pages_robot"
+  frontier_collection: "frontier_robot"
+
+logic:
+  source_name: "ru.wikipedia.org"
+
+  # Фильтрация URL, чтобы робот не уходил в служебные страницы
+  # Разрешает только обычные статьи и страницы категорий
+  url_filter:
+    mode: "wikipedia"
+    allowed_wiki_namespaces: ["", "Категория"]
+    allow_query_params: false
+
+  # Начало обхода
+  start_urls:
+    - "https://ru.wikipedia.org/wiki/Категория:Населённые_пункты_России"
+    - "https://ru.wikipedia.org/wiki/Категория:Населённые_пункты_Украины"
+
+  # Ограничение по доменам, чтобы робот не убежал на другие сайты
+  allowed_domains:
+    - "ru.wikipedia.org"
+
+  # Задержка между запросами
+  delay_seconds: 1.0
+
+  # Параллельность
+  concurrency: 5
+
+  # Сколько НОВЫХ и ИЗМЕНИВШИХСЯ документов сохранить за запуск
+  max_pages: 500
+
+  # Спустя сколько секунд документ будет переобкачан
+  revisit_after_seconds: 604800
+
+  request_timeout_seconds: 30
+
+  # Если робот был убит, URL вернётся в обработку через этот таймаут
+  lock_timeout_seconds: 600
+
+  user_agent: "MyStudyBot/2.0 (+https://example.com; contact@example.com)"
+  accept_language: "ru-RU,ru;q=0.9,en;q=0.8"
+
+# Булевый индекс и поиск
+boolean_index:
+  source_collection: "pages"
+  url_field: "url"
+  text_field: "text"
+  html_field: "raw_html"
+
+  # Куда сохранять индекс
+  index_docs_collection: "bool_docs"
+  index_terms_collection: "bool_terms"
+
+  use_stemming: true
+  postings_chunk_size: 5000
+
+  # Исключает категории/служебные страницы
+  exclude_url_prefixes:
+    - "https://ru.wikipedia.org/wiki/Категория:"
+    - "https://ru.wikipedia.org/wiki/Википедия:"
+
+  # Индексироватлка основных пространств имён (обычные статьи без двоеточия)
+  allowed_wiki_namespaces: [""]

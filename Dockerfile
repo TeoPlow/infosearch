@@ -1,0 +1,5 @@
+FROM mongo:7.0
+
+WORKDIR /data
+
+EXPOSE 27017
